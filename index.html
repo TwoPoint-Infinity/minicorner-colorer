@@ -146,6 +146,38 @@
   .thanks p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
   .thanks .code-row { margin: 0 0 10px; }
   .star-code { font: 700 18px ui-monospace, Consolas, monospace; letter-spacing: .04em; background: var(--code-bg); color: var(--code-ink); padding: 6px 12px; border-radius: 10px; user-select: all; }
+
+  /* Patch notice (Dec 16): covers the page until dismissed */
+  .patchcover { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+  .patchcover[hidden] { display: none; }
+  .patchbox { max-width: 520px; width: 100%; background: var(--card); border: 2px solid var(--bad); border-radius: 18px; padding: 28px 24px; text-align: center; box-shadow: 0 10px 40px var(--shadow); }
+  .patchbox .badge { display: inline-block; background: var(--bad); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .patchbox h2 { margin: 0 0 14px; font-size: 24px; }
+  .patchbox p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
+  .patchbox button { margin-top: 10px; font-size: 18px; padding: 14px 32px; }
+
+  /* Reminder shown on the page */
+  .patchnote { border: 2px solid var(--bad); }
+  .patchnote p { margin: 0; font-size: 14px; line-height: 1.55; }
+  .patchnote strong { color: var(--bad); }
+  .patchnote a { color: var(--link); font-weight: 600; }
+
+  /* Symbols only toggle */
+  .modebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 2px solid var(--accent); cursor: pointer; }
+  .modebar .modetext strong { display: block; font-size: 20px; }
+  .modebar .modetext span { color: var(--muted); font-size: 13px; }
+  .bigswitch { position: relative; flex-shrink: 0; width: 68px; height: 38px; border-radius: 19px; border: none; padding: 0; cursor: pointer; background: var(--line); transition: background .2s; }
+  .bigswitch span { position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: transform .2s; }
+  .bigswitch[aria-checked=true] { background: var(--accent); }
+  .bigswitch[aria-checked=true] span { transform: translateX(30px); }
+  .symonly { display: none; }
+  body.symbols-only .colormode { display: none; }
+  body.symbols-only .symonly { display: block; }
+  #symText { min-height: 70px; padding-bottom: 12px; }
+  .symonly .symrow { display: flex; gap: 10px; align-items: stretch; margin-bottom: 6px; }
+  .symonly .symrow textarea { flex: 1; min-width: 0; }
+  .symonly .symrow .primary { flex-shrink: 0; }
+  @media (max-width: 480px) { .symonly .symrow { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -166,7 +198,39 @@
   </div>
   <div class="tip" id="tip" hidden>darker?</div>
 
-  <div class="card">
+  <div class="patchcover" id="patchCover" role="dialog" aria-modal="true" aria-labelledby="patchTitle">
+    <div class="patchbox">
+      <span class="badge">Patched</span>
+      <h2 id="patchTitle">Coloring no longer works</h2>
+      <p>As of Dec 16, HoYoverse has removed the ability to use any TextMesh Pro tags, such as coloring, in Petit Planet. This includes usernames, chat, MiniCorner posts and even StarNote.</p>
+      <p>This website lives on as a remnant of the past. If you would still like to use this site for the symbols, you may.</p>
+      <button class="btn primary" id="patchOk" type="button">I Understand</button>
+    </div>
+  </div>
+
+  <div class="card modebar" id="modeBar">
+    <div class="modetext"><strong>Symbols only</strong><span>Show just the symbol picker</span></div>
+    <button class="bigswitch" id="symMode" role="switch" aria-checked="false" aria-label="Symbols only"><span></span></button>
+  </div>
+
+  <div class="card patchnote colormode">
+    <p><strong>Heads up: adding color no longer works in Petit Planet</strong> (patched Dec 16). You're welcome to try it anyway. If it ever works again, please let everyone know on the <a href="https://github.com/SamLJackson2/minicorner-colorer/issues">issues page</a>.</p>
+  </div>
+
+  <div class="card symonly" id="symOnlyCard">
+    <p class="label">Symbols <span class="hint">Click symbols to add them, then copy</span></p>
+    <div class="symrow">
+      <textarea id="symText" spellcheck="false" placeholder="Your symbols will appear here. You can type here too."></textarea>
+      <button class="btn primary" id="copySyms" type="button">Copy symbols</button>
+    </div>
+    <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+      <span id="symCopied" class="copied"></span>
+      <span class="hint"><span id="symCount">0</span> characters <button class="btn" id="clearSyms" type="button" style="margin-left: 8px; padding: 4px 10px;">Clear</button></span>
+    </div>
+    <div id="symbolsFull"></div>
+  </div>
+
+  <div class="card colormode">
     <p class="label">1. Type your caption <span class="hint">Press Enter for a new line</span></p>
     <div class="tawrap">
       <textarea id="text" spellcheck="false" placeholder="Type here, then pick a color below"></textarea>
@@ -197,7 +261,7 @@
     <p class="hint" style="margin: 8px 0 0;">Then paste it into your MiniCorner post description.</p>
   </div>
 
-  <div class="card">
+  <div class="card colormode">
     <p class="label">2. Pick a color <span class="hint">Select some words first to color just those</span></p>
     <div id="swatches" class="swatches"></div>
     <div class="custom">
@@ -209,7 +273,7 @@
     <label class="opt" style="margin-top: 10px;"><input type="checkbox" id="exact"> Use the full color code <span class="hint">(9 characters instead of 6)</span></label>
   </div>
 
-  <details class="card fold" id="gradCard">
+  <details class="card fold colormode" id="gradCard">
     <summary>Make a gradient <span class="hint">Fades your text from one color to another</span></summary>
     <div class="gradbar" id="gradBar"></div>
     <div class="stops" id="stops"></div>
@@ -222,7 +286,7 @@
     <p class="hint" style="margin: 8px 0 0;">Select some words first to fade just those. Otherwise the whole caption fades.</p>
   </details>
 
-  <div class="card">
+  <div class="card colormode">
     <p class="label">How it works</p>
     <ol class="how">
       <li>A color applies to everything after it, until the next color.</li>
@@ -767,6 +831,76 @@ moon.addEventListener('mousemove', (e) => {
 moon.addEventListener('mouseleave', () => { tip.hidden = true; });
 darker.addEventListener('change', () => applyTheme(darker.checked ? 'black' : 'dark'));
 applyTheme(['light', 'dark', 'black'].includes(current()) ? current() : 'dark');
+
+// Patch notice: covers the page each time it opens, until "I Understand" is clicked.
+const patchCover = document.getElementById('patchCover');
+document.body.style.overflow = 'hidden';
+document.getElementById('patchOk').focus({ preventScroll: true });
+document.getElementById('patchOk').addEventListener('click', () => {
+  patchCover.hidden = true;
+  document.body.style.overflow = '';
+});
+
+// Symbols only mode: hides the color tools and shows a symbols box with its own picker.
+const symText = document.getElementById('symText');
+const symModeBtn = document.getElementById('symMode');
+function setSymMode(on) {
+  document.body.classList.toggle('symbols-only', on);
+  symModeBtn.setAttribute('aria-checked', String(on));
+  if (on) toggleSymbols(false);
+  try { localStorage.setItem('minicorner.symbolsOnly', on ? '1' : ''); } catch {}
+}
+document.getElementById('modeBar').addEventListener('click', () => setSymMode(!document.body.classList.contains('symbols-only')));
+
+function updateSymText() {
+  document.getElementById('symCount').textContent = symText.value.length;
+  try { localStorage.setItem('minicorner.symbols.text', symText.value); } catch {}
+}
+function insertIntoSymText(sym) {
+  const a = symText.selectionStart, b = symText.selectionEnd;
+  const s = symText.value;
+  if (PAIRS.has(sym)) {
+    symText.value = s.slice(0, a) + sym[0] + s.slice(a, b) + sym[1] + s.slice(b);
+    const c = a === b ? a + 1 : b + 2;
+    symText.setSelectionRange(c, c);
+  } else {
+    symText.setRangeText(sym, a, b, 'end');
+  }
+  symText.focus();
+  updateSymText();
+}
+const symFull = document.getElementById('symbolsFull');
+for (const [title, list] of SYMBOLS) {
+  const group = document.createElement('div');
+  group.className = 'symgroup';
+  const h = document.createElement('h3');
+  h.textContent = title;
+  const row = document.createElement('div');
+  row.className = 'syms';
+  for (const sym of list.split(' ')) {
+    const b = document.createElement('button');
+    b.className = 'sym' + (sym.length > 2 ? ' wide' : '');
+    b.textContent = sym;
+    b.title = PAIRS.has(sym) ? 'Bracket pair (2 characters)' : sym.length > 1 ? `${sym.length} characters` : sym;
+    b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the cursor in the box
+    b.addEventListener('click', () => insertIntoSymText(sym));
+    row.append(b);
+  }
+  group.append(h, row);
+  symFull.append(group);
+}
+symText.addEventListener('input', updateSymText);
+document.getElementById('clearSyms').addEventListener('click', () => { symText.value = ''; symText.focus(); updateSymText(); });
+document.getElementById('copySyms').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(symText.value); }
+  catch { symText.select(); document.execCommand('copy'); }
+  const msg = document.getElementById('symCopied');
+  msg.textContent = symText.value ? 'Copied!' : 'Nothing to copy yet';
+  setTimeout(() => { msg.textContent = ''; }, 2000);
+});
+try { symText.value = localStorage.getItem('minicorner.symbols.text') || ''; } catch {}
+updateSymText();
+try { setSymMode(localStorage.getItem('minicorner.symbolsOnly') === '1'); } catch { setSymMode(false); }
 
 try { ta.value = localStorage.getItem('minicorner.colorer.text') || ''; } catch {}
 update();
