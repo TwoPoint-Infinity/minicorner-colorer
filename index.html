@@ -148,13 +148,19 @@
   .star-code { font: 700 18px ui-monospace, Consolas, monospace; letter-spacing: .04em; background: var(--code-bg); color: var(--code-ink); padding: 6px 12px; border-radius: 10px; user-select: all; }
 
   /* Patch notice (Dec 16): covers the page until dismissed */
-  .patchcover { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+  .patchcover { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; padding: 20px; overflow-y: auto; }
   .patchcover[hidden] { display: none; }
-  .patchbox { max-width: 520px; width: 100%; background: var(--card); border: 2px solid var(--bad); border-radius: 18px; padding: 28px 24px; text-align: center; box-shadow: 0 10px 40px var(--shadow); }
+  .patchbox { margin: auto; max-width: 520px; width: 100%; background: var(--card); border: 2px solid var(--bad); border-radius: 18px; padding: 28px 24px; text-align: center; box-shadow: 0 10px 40px var(--shadow); }
   .patchbox .badge { display: inline-block; background: var(--bad); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
   .patchbox h2 { margin: 0 0 14px; font-size: 24px; }
   .patchbox p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
   .patchbox button { margin-top: 10px; font-size: 18px; padding: 14px 32px; }
+  .thanknote { text-align: left; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .thanknote h3 { margin: 0 0 10px; font-size: 16px; text-align: center; }
+  .thanknote p { font-size: 14px; color: var(--muted); line-height: 1.6; margin: 0 0 10px; }
+  .thanknote a, .notecard a { color: var(--link); font-weight: 600; }
+
+  .notecard p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
 
   /* Reminder shown on the page */
   .patchnote { border: 2px solid var(--bad); }
@@ -205,6 +211,13 @@
       <p>As of Dec 16, HoYoverse has removed the ability to use any TextMesh Pro tags, such as coloring, in Petit Planet. This includes usernames, chat, MiniCorner posts and even StarNote.</p>
       <p>This website lives on as a remnant of the past. If you would still like to use this site for the symbols, you may.</p>
       <button class="btn primary" id="patchOk" type="button">I Understand</button>
+      <div class="thanknote">
+        <h3>Until next time</h3>
+      <p>Thank you so much for using this tool. So many people told me thank you, and I made a ton of super nice friends.</p>
+      <p>To those of you who came to my planet to see me, thank you. You all left me gifts and brought me back to your planets too, just to show me what you made. You shared your resources with me, and we had a ton of awesome chats.</p>
+      <p>We may not be able to color our messages anymore, but we can still put color in everything we do in game with our creative minds.</p>
+      <p>I'm working on a new website tool to help with fish spawning mechanics when terraforming. Check out <a href="https://github.com/SamLJackson2">my GitHub page</a> to see if it's released, and thank you again for stopping by.</p>
+      </div>
     </div>
   </div>
 
@@ -296,6 +309,14 @@
       <li>The Symbols button in the text box adds symbols. They're normal characters, so each one costs just 1 character. Only symbols that show up in game are listed. Bracket pairs wrap any selected words.</li>
       <li>MiniCorner allows 92 characters including the codes. Anything past that gets cut off.</li>
     </ol>
+  </div>
+
+  <div class="card notecard">
+    <p class="label">Until next time</p>
+    <p>Thank you so much for using this tool. So many people told me thank you, and I made a ton of super nice friends.</p>
+    <p>To those of you who came to my planet to see me, thank you. You all left me gifts and brought me back to your planets too, just to show me what you made. You shared your resources with me, and we had a ton of awesome chats.</p>
+    <p>We may not be able to color our messages anymore, but we can still put color in everything we do in game with our creative minds.</p>
+    <p>I'm working on a new website tool to help with fish spawning mechanics when terraforming. Check out <a href="https://github.com/SamLJackson2">my GitHub page</a> to see if it's released, and thank you again for stopping by.</p>
   </div>
 
   <div class="card thanks">
